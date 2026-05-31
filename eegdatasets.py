@@ -309,19 +309,20 @@ class EEGDataset(Dataset):
             for folder in all_folders:
                 fp = os.path.join(img_directory, folder)
                 images.extend(os.path.join(fp, f) for f in _list_images(fp))
-
         print(f"Subjects: {self.subjects}  exclude: {self.exclude_subject}")
 
         # Load EEG
         for subject in self.subjects:
+            print(f"Loading EEG for subject: {subject}...")
             if self.train:
                 if subject == self.exclude_subject:
                     continue
                 fp = os.path.join(self.data_path, subject,
                                   'preprocessed_eeg_training.npy')
-                data = np.load(fp, allow_pickle=True)
-                eeg = torch.from_numpy(
-                    data['preprocessed_eeg_data']).float().detach()
+                data = np.load(fp, allow_pickle=True) #, mmap_mode='r')
+                eeg = data['preprocessed_eeg_data']  # stays as numpy mmap
+                # eeg = torch.from_numpy(
+                #     data['preprocessed_eeg_data']).float().detach()
                 times = torch.from_numpy(data['times']).detach()[50:]
                 ch_names = data['ch_names']
                 n_cls, spc = 1654, 10
@@ -345,18 +346,21 @@ class EEGDataset(Dataset):
                 else:
                     for i in range(n_cls):
                         si = i * spc
-                        chunk = eeg[si:si + spc]
+                        # chunk = eeg[si:si + spc]
+                        chunk = torch.from_numpy(np.array(eeg[si:si + spc])).float()
                         if self.avg_trials:
                             chunk = chunk.mean(dim=1)
                         data_list.append(chunk)
                         label_list.append(
                             torch.full((spc,), i, dtype=torch.long))
+                del eeg  # free memory immediately after processing each subject MH$
+                del data
             else:
                 if subject != self.exclude_subject and self.exclude_subject is not None:
                     continue
                 fp = os.path.join(self.data_path, subject,
                                   'preprocessed_eeg_test.npy')
-                data = np.load(fp, allow_pickle=True)
+                data = np.load(fp, allow_pickle=True, mmap_mode='r')  # Memory-map the file MH$
                 eeg = torch.from_numpy(
                     data['preprocessed_eeg_data']).float().detach()
                 times = torch.from_numpy(data['times']).detach()[50:]
@@ -459,9 +463,10 @@ class EEGDataset(Dataset):
             text_idx = (index % n_train) // per_class
             img_idx = (index % n_train) // tpc
         else:
-            text_idx = index % n_test
-            img_idx = index % n_test
-
+            text_idx = index % self.n_cls #n_test
+            img_idx = index % self.n_cls #n_test
+        # print(f"index: {index}  text_idx: {text_idx}  img_idx: {img_idx}")
+        # print(f"texts: {len(self.text)}  images: {len(self.img)}")
         text = self.text[text_idx]
         img = self.img[img_idx]
         text_feats = (self.text_features[text_idx]

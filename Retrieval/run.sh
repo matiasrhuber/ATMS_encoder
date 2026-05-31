@@ -16,13 +16,14 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # ① Data paths  (edit for your environment)
 # ---------------------------------------------------------------------------
-DATA_PATH="${DATA_PATH:-/vePFS-0x0d/visual/dataset/THINGS_EEG/Preprocessed_data_250Hz}"
-IMG_DIR_TRAINING="${IMG_DIR_TRAINING:-/vePFS-0x0d/visual/dataset/THINGS_EEG/images_set/training_images}"
-IMG_DIR_TEST="${IMG_DIR_TEST:-/vePFS-0x0d/visual/dataset/THINGS_EEG/images_set/test_images}"
+DATA_PATH="${DATA_PATH:-/var/tmp/ge35taq/THINGS-EEG/Preprocessed_data_250Hz}"
+IMG_DIR_TRAINING="${IMG_DIR_TRAINING:-/var/tmp/ge35taq/THINGS-EEG/images_set/training_images}"
+IMG_DIR_TEST="${IMG_DIR_TEST:-/var/tmp/ge35taq/THINGS-EEG/images_set/test_images}"
 
 # Directory that contains pre-extracted .pt feature files for ATMS.
 # Set to "" to use the features embedded in the EEGDataset instead.
-FEATURES_DIR="${FEATURES_DIR:-}"
+FEATURES_DIR="${FEATURES_DIR:-/var/tmp/ge35taq/THINGS-EEG}" 
+### THIS NEEDS TO BE CHANGED IN CASE OF ALTERNATE FRAMEWORK MH$ ###
 
 # ---------------------------------------------------------------------------
 # ② Encoder selection
@@ -43,12 +44,12 @@ FEATURE_TYPE="${FEATURE_TYPE:-ViT-H-14}"
 #    loso   – leave-one-subject-out (train on N-1, test on held-out)
 #    joint  – joint training on all subjects at once
 # ---------------------------------------------------------------------------
-MODE="${MODE:-intra}"
+MODE="${MODE:-joint}"
 
 # ---------------------------------------------------------------------------
 # ④ Subject list (space-separated)
 # ---------------------------------------------------------------------------
-SUBJECTS="${SUBJECTS:-sub-01 sub-02 sub-03 sub-04 sub-05 sub-06 sub-07 sub-08 sub-09 sub-10}"
+SUBJECTS="${SUBJECTS:-sub-01 sub-02 sub-03}" # sub-04 sub-05 sub-06 sub-07 sub-08 sub-09 sub-10 MH$
 
 # ---------------------------------------------------------------------------
 # ⑤ Hyperparameters

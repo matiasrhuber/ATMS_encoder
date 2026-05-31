@@ -1,3 +1,6 @@
+# eval "$(/var/tmp/ge35taq/miniconda3/bin/conda shell.bash hook)"
+# [3360182.368268] Out of memory: Killed process 1050719 (python) total-vm:23079028kB, anon-rss:13975360kB, file-rss:0kB, shmem-rss:4kB, UID:3970331 pgtables:28828kB oom_score_adj:0
+
 # Core Deep Learning Framework
 torch==2.5.0
 torchvision==0.20.0

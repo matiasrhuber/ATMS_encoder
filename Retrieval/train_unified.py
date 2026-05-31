@@ -195,7 +195,7 @@ def _make_datasets(args, subjects_train, subjects_test,
             exclude_subject=exclude_subject,
             feature_type=args.feature_type,
             features_dir=clip_dir,
-            preloaded_features=preloaded['preloaded_train'],
+            preloaded_features=preloaded['preloaded_train'], # feautres dir
             **common,
         )
         test_ds = EEGDataset(
